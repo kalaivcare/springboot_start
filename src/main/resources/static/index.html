@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student List</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+
+    <div class="header">
+        <p class="label">// roster</p>
+        <h2>Student <span>List</span></h2>
+    </div>
+
+    <a href="add.html" class="add-link">Add Student</a>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="studentTable">
+                <tr class="state-row"><td colspan="4">Loading students…</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <p class="footer" id="count"></p>
+
+</div>
+<script>
+loadStudents();
+
+function loadStudents() {
+    fetch('/students')
+        .then(r => r.json())
+        .then(data => {
+            let html = '';
+            data.forEach(s => {
+                html += `
+                    <tr>
+                        <td>#${String(s.id).padStart(3,'0')}</td>
+                        <td>${s.name}</td>
+                        <td>${s.email}</td>
+                        <td>
+                            <div class="actions">
+                                <a class="btn-edit" href="edit.html?id=${s.id}">Edit</a>
+                                <button class="btn-delete" onclick="deleteStudent(${s.id})">Delete</button>
+                            </div>
+                        </td>
+                    </tr>`;
+            });
+            document.getElementById('studentTable').innerHTML = html;
+            document.getElementById('count').innerHTML =
+                `<span>${data.length}</span> student${data.length !== 1 ? 's' : ''} enrolled`;
+        })
+        .catch(() => {
+            document.getElementById('studentTable').innerHTML =
+                '<tr class="state-row"><td colspan="4" style="color:#ff5c5c">Could not reach server</td></tr>';
+        });
+}
+
+function deleteStudent(id) {
+    fetch('/students/' + id, { method: 'DELETE' }).then(() => loadStudents());
+}
+</script>
+</body>
+</html>
